@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyber Security &amp; VAPT Capstone — Combined Assessment Report</title>
 <style>
   @page { size: A4; margin: 16mm 15mm 16mm; }
@@ -13,6 +14,9 @@
     line-height: 1.45;
     color: #111827;
     background: #fff;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px;
   }
   h1 { font-size: 16pt; margin: 0 0 1mm; font-weight: 800; letter-spacing: -.02em; }
   h2 { font-size: 11.5pt; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #d1d5db; color: #0f766e; letter-spacing: .02em; }
@@ -27,11 +31,10 @@
   pre { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 2mm; padding: 2mm 3mm; white-space: pre-wrap; overflow-wrap: anywhere; margin: 1.5mm 0 3mm; }
   .title-block { border-bottom: 2px solid #0f766e; padding-bottom: 3mm; margin-bottom: 4mm; }
   .meta { font-size: 8.6pt; color: #374151; }
-  .note { background: #f0fdfa; border-left: 3px solid #0f766e; padding: 2mm 3mm; font-size: 8.4pt; margin: 2mm 0 3mm; }
-  .page-break { page-break-before: always; }
   .small { font-size: 8pt; color: #4b5563; }
-  .center { text-align: center; }
-  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  .page-break { page-break-before: always; }
+  a { color: #0f766e; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; max-width: none; padding: 0; } }
 </style>
 </head>
 <body>
@@ -90,8 +93,9 @@
 <p><strong>How the two phases connect:</strong> Kali changed address between the two pieces of work. Splunk ran on 10.0.0.171 in the October evidence and on 10.0.0.157 in November. The Client01 forwarder initially pointed at the old address; correcting <code>outputs.conf</code> restored ingestion (Figures 25–26).</p>
 
 <h2>Evidence Index</h2>
+<p>Supporting screenshots and raw outputs are stored in the repository under the <code>evidence/</code> folder:</p>
 <table>
-  <tr><th>Figure</th><th>What it shows</th><th>File</th></tr>
+  <tr><th>Figure</th><th>What it shows</th><th>Repository location</th></tr>
   <tr><td>1–4</td><td>Lab network and host discovery</td><td>evidence/network/</td></tr>
   <tr><td>5–10</td><td>Nmap full TCP scans (DC, Client01, Client02)</td><td>evidence/nmap/</td></tr>
   <tr><td>11–16</td><td>Nessus scan summaries</td><td>evidence/nessus/</td></tr>
@@ -105,7 +109,6 @@
   <tr><td>76–85</td><td>Failed-logon 4625 searches and alert</td><td>evidence/splunk/</td></tr>
   <tr><td>86–97</td><td>AD policy and group membership screenshots</td><td>evidence/ad/</td></tr>
 </table>
-<p class="small">Replace each path with the actual folder/file in the GitHub repository.</p>
 
 <h2>Scope and Limitations</h2>
 <p><strong>Scope limitation:</strong> Only the three specified Windows lab VMs were in scope. Other hosts seen during /24 discovery (gateway and host-network interfaces) were excluded.</p>
