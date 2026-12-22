@@ -8,17 +8,13 @@ Prepared by: **Naveen Babu Nallabothula**
 
 ## 📄 Full Report
 
-**→ [Open the full VAPT &amp; Splunk Assessment Report](https://naveen04050722.github.io/VAPT-Assessment-Lab/)**
-
-The report covers scope, methodology, confirmed vs scanner-reported findings, manual validation, Active Directory security review, Splunk SIEM monitoring, detection mapping, and a remediation/retest matrix.
+**→ [Open the full VAPT & Splunk Assessment Report](https://naveen04050722.github.io/VAPT-Assessment-Lab/)**
 
 ---
 
 ## 1. Project Overview
 
 A hands-on Vulnerability Assessment and security review conducted in an isolated, authorised virtual lab. The assessment focuses on Windows infrastructure, network service enumeration, Active Directory security, SMB and FTP configuration, vulnerability scanning, and security event monitoring using Splunk.
-
-The objective is to identify security weaknesses, validate observations through technical evidence, assess potential impact, and provide practical remediation recommendations.
 
 ---
 
@@ -50,37 +46,7 @@ The objective is to identify security weaknesses, validate observations through 
 
 ---
 
-## 4. Methodology
-
-### Phase 1 — Network Discovery and Enumeration
-- Identify lab hosts.
-- Perform network and port scanning.
-- Enumerate available services.
-- Review exposed network services and configurations.
-
-### Phase 2 — Vulnerability Assessment
-- Perform vulnerability scans using Nessus.
-- Investigate identified security weaknesses.
-- Review SMB and FTP configurations.
-- Validate relevant findings where possible.
-- Record evidence and assessment limitations.
-
-### Phase 3 — Active Directory Security Review
-- Review domain and account configurations.
-- Examine password policy settings.
-- Assess privileged group membership.
-- Review relevant Windows security configurations.
-
-### Phase 4 — Splunk SIEM Monitoring
-- Collect Windows security events.
-- Review event ingestion from lab systems.
-- Analyse failed login activity.
-- Examine authentication-related events.
-- Develop and review monitoring searches.
-
----
-
-## 5. Key Security Observations
+## 4. Key Security Observations
 
 - Unsupported Windows 7 SP1 operating system (Client02).
 - Anonymous FTP access with write and delete permissions, mapped to the IIS web root.
@@ -90,27 +56,29 @@ The objective is to identify security weaknesses, validate observations through 
 - Active Directory lockout threshold = 0; minimum password length = 7; test accounts `Spray Test 01–03` enabled.
 - Splunk ingested Security events from DC (112) and Client01 (23); Kerberos 4768/4769 baseline observed; failed-logon (4625) search and alert configured.
 
-Full technical detail, validation results, impact, detection mapping, and remediation recommendations are in the **full report**.
+Full detail is in the **full report**.
 
 ---
 
-## 6. Evidence and Screenshots
+## 5. Evidence and Screenshots
 
-Screenshots and raw outputs are stored in the `evidence/` folder:
+Screenshots are in [`evidence/screenshots/`](evidence/screenshots/):
 
-| Category | Folder |
+| File | Shows |
 |---|---|
-| Lab network and host discovery | [`evidence/network/`](evidence/network/) |
-| Nmap full TCP scans | [`evidence/nmap/`](evidence/nmap/) |
-| Nessus scan summaries | [`evidence/nessus/`](evidence/nessus/) |
-| FTP anonymous access and write test | [`evidence/ftp/`](evidence/ftp/) |
-| SMB signing validation | [`evidence/smb/`](evidence/smb/) |
-| Splunk ingestion and searches | [`evidence/splunk/`](evidence/splunk/) |
-| Active Directory policy and groups | [`evidence/ad/`](evidence/ad/) |
+| [01_Kali_Network_Configuration.jpg](evidence/screenshots/01_Kali_Network_Configuration.jpg) | Kali network configuration |
+| [02_Client01_IP_Hostname.jpg](evidence/screenshots/02_Client01_IP_Hostname.jpg) | Client01 IP and hostname |
+| [05_Client01_Nmap_Service_Enumeration.jpg](evidence/screenshots/05_Client01_Nmap_Service_Enumeration.jpg) | Client01 Nmap service enumeration |
+| [06_Client02_Nmap_Service_Enumeration.jpg](evidence/screenshots/06_Client02_Nmap_Service_Enumeration.jpg) | Client02 Nmap service enumeration |
+| [07_Client02_Anonymous_FTP_Validation.jpg](evidence/screenshots/07_Client02_Anonymous_FTP_Validation.jpg) | Client02 anonymous FTP validation |
+| [08_Client02_FTP_Write_Test.jpg](evidence/screenshots/08_Client02_FTP_Write_Test.jpg) | Client02 FTP write test |
+| [12_Nessus_DC_Overview.jpg](evidence/screenshots/12_Nessus_DC_Overview.jpg) | Nessus DC overview |
+| [17_Windows_CLI_Evidence.jpg](evidence/screenshots/17_Windows_CLI_Evidence.jpg) | Windows CLI evidence |
+| [22_Splunk_Event_Ingestion.jpg](evidence/screenshots/22_Splunk_Event_Ingestion.jpg) | Splunk event ingestion |
 
 ---
 
-## 7. Scope and Disclaimer
+## 6. Scope and Disclaimer
 
 All activities were performed in an authorised, isolated virtual lab environment for educational and cybersecurity skill-development purposes.
 
@@ -118,9 +86,9 @@ The assessment is limited to the systems and configurations included in the lab.
 
 ---
 
-## 8. Conclusion
+## 7. Conclusion
 
-This project provided practical experience in vulnerability assessment, network enumeration, Windows infrastructure security, Active Directory review, and SIEM-based security monitoring. It demonstrates a structured assessment workflow involving discovery, validation, evidence collection, analysis, and remediation recommendations.
+This project provided practical experience in vulnerability assessment, network enumeration, Windows infrastructure security, Active Directory review, and SIEM-based security monitoring.
 
 **Author:** Naveen Babu Nallabothula  
 **Focus Areas:** Vulnerability Assessment | Penetration Testing | Active Directory Security | SOC | SIEM
