@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cyber Security &amp; VAPT Capstone — Combined Assessment Report</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #111827;
+    background: #fff;
+  }
+  h1 { font-size: 16pt; margin: 0 0 1mm; font-weight: 800; letter-spacing: -.02em; }
+  h2 { font-size: 11.5pt; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #d1d5db; color: #0f766e; letter-spacing: .02em; }
+  h3 { font-size: 10pt; margin: 4mm 0 1.5mm; color: #111827; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 4.5mm; }
+  li { margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 8.4pt; }
+  th, td { border: 1px solid #d1d5db; padding: 1.4mm 1.8mm; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; font-weight: 700; }
+  code, pre { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.2pt; }
+  pre { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 2mm; padding: 2mm 3mm; white-space: pre-wrap; overflow-wrap: anywhere; margin: 1.5mm 0 3mm; }
+  .title-block { border-bottom: 2px solid #0f766e; padding-bottom: 3mm; margin-bottom: 4mm; }
+  .meta { font-size: 8.6pt; color: #374151; }
+  .note { background: #f0fdfa; border-left: 3px solid #0f766e; padding: 2mm 3mm; font-size: 8.4pt; margin: 2mm 0 3mm; }
+  .page-break { page-break-before: always; }
+  .small { font-size: 8pt; color: #4b5563; }
+  .center { text-align: center; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <h1>CYBER SECURITY &amp; VAPT CAPSTONE</h1>
+  <p style="font-size:11pt;font-weight:600;margin:0 0 1mm;">Combined Assessment Report</p>
+  <p style="margin:0 0 2mm;">Vulnerability Assessment, Active Directory Security Review and Splunk SIEM Monitoring</p>
+  <p class="meta"><strong>Prepared by:</strong> Naveen Babu Nallabothula<br>
+  <strong>Prepared for:</strong> Cyber Security Analyst / VAPT capstone and portfolio submission<br>
+  <strong>Classification:</strong> CONFIDENTIAL — authorised academic / lab use only</p>
+</div>
+
+<h2>Document Overview</h2>
+<p>This report combines two connected phases of work on the same authorised, isolated Windows Active Directory lab (<code>cyber.domain</code>).</p>
+
+<table>
+  <tr><th>Phase</th><th>Focus</th><th>Period</th><th>Evidence</th></tr>
+  <tr><td><strong>Phase 1</strong></td><td>Vulnerability assessment, manual validation and AD security review</td><td>October – November 2026</td><td>Figures 1–29</td></tr>
+  <tr><td><strong>Phase 2</strong></td><td>Active Directory, Kerberos and Splunk SIEM monitoring</td><td>October – November 2026</td><td>Figures 30–97</td></tr>
+</table>
+
+<p><strong>Environment:</strong> Authorised, isolated VirtualBox / VMware lab (<code>cyber.domain</code>)<br>
+<strong>In-scope systems:</strong> Kali Linux (scanner / Splunk), Windows Server 2019 DC, Windows 10 Pro Client01, Windows 7 Ultimate SP1 Client02</p>
+
+<h2>Executive Summary</h2>
+<p>I assessed three Windows systems in an authorised VirtualBox lab using Nmap service enumeration, Nessus vulnerability scanning, targeted manual validation, Active Directory configuration review, and Splunk Security Event Log monitoring.</p>
+
+<h3>Confirmed findings</h3>
+<ul>
+  <li><strong>Client02 (Windows 7 SP1, unsupported)</strong> remains vulnerable to <strong>MS17-010 (CVE-2017-0143)</strong>. A non-elevated remediation attempt failed and the retest still reported VULNERABLE.</li>
+  <li><strong>Anonymous FTP</strong> on Client02 allows read, write and delete, and its upload folder maps to the IIS web root. An <strong>ASP.NET command shell (<code>cmdasp.aspx</code>)</strong> was found and statically inspected, but not executed.</li>
+  <li><strong>SMB signing is not required</strong> on Client01 and Client02; the Domain Controller requires it.</li>
+  <li><strong>AD password policy</strong> has an account lockout threshold of <strong>0</strong> and a minimum password length of <strong>7</strong>. Test accounts <code>Spray Test 01–03</code> are enabled.</li>
+  <li><strong>Privileged group membership:</strong> Administrator appears in Domain Admins, Enterprise Admins, Schema Admins and Administrators.</li>
+</ul>
+
+<h3>Monitoring (Phase 2)</h3>
+<ul>
+  <li>Splunk indexed Windows Security events from the <strong>Domain Controller (112 events)</strong> and <strong>Client01 (23 events)</strong>.</li>
+  <li>Kerberos events <strong>4768/4769</strong> were visible on the DC with AES-256 (0x12) — a normal baseline, not Kerberoasting.</li>
+  <li><strong>Failed-logon (4625)</strong> searches returned results involving the <code>hacker</code> account and Client01. An alert was configured; notification delivery was not independently evidenced.</li>
+</ul>
+
+<p><strong>Still open:</strong> Client02 log forwarding and end-to-end alert delivery are not yet evidenced.</p>
+
+<h2>Lab Architecture</h2>
+<table>
+  <tr><th>System</th><th>Role</th><th>IP address</th><th>Platform / notes</th></tr>
+  <tr><td>Kali Linux</td><td>Scanner, tester, Splunk Enterprise</td><td>10.0.0.157 (Phase 1) · 10.0.0.171 (Phase 2 evidence)</td><td>Splunk Web TCP/8000; receiver TCP/9997; Nessus TCP/8834</td></tr>
+  <tr><td>WIN-VBNMIBCTJID</td><td>Active Directory Domain Controller</td><td>10.0.0.132</td><td>Windows Server 2019; cyber.domain; SMB signing required</td></tr>
+  <tr><td>Client01</td><td>Domain-joined workstation</td><td>10.0.0.117</td><td>Windows 10 Pro (17763); SMB signing enabled, not required; Splunk forwarder active</td></tr>
+  <tr><td>Client02</td><td>Legacy web / FTP endpoint</td><td>10.0.0.131</td><td>Windows 7 Ultimate SP1 (unsupported); IIS 7.5 and MS FTP; forwarder pending</td></tr>
+</table>
+
+<p><strong>How the two phases connect:</strong> Kali changed address between the two pieces of work. Splunk ran on 10.0.0.171 in the October evidence and on 10.0.0.157 in November. The Client01 forwarder initially pointed at the old address; correcting <code>outputs.conf</code> restored ingestion (Figures 25–26).</p>
+
+<h2>Evidence Index</h2>
+<table>
+  <tr><th>Figure</th><th>What it shows</th><th>File</th></tr>
+  <tr><td>1–4</td><td>Lab network and host discovery</td><td>evidence/network/</td></tr>
+  <tr><td>5–10</td><td>Nmap full TCP scans (DC, Client01, Client02)</td><td>evidence/nmap/</td></tr>
+  <tr><td>11–16</td><td>Nessus scan summaries</td><td>evidence/nessus/</td></tr>
+  <tr><td>17–20</td><td>FTP anonymous access and write test</td><td>evidence/ftp/</td></tr>
+  <tr><td>21–24</td><td>SMB signing validation</td><td>evidence/smb/</td></tr>
+  <tr><td>25–26</td><td>Client01 forwarder fix and ingestion</td><td>evidence/splunk/</td></tr>
+  <tr><td>27–29</td><td>MS17-010 validation and retest</td><td>evidence/nmap/</td></tr>
+  <tr><td>30–45</td><td>Splunk Web configuration and receiver</td><td>evidence/splunk/</td></tr>
+  <tr><td>46–60</td><td>Windows Security event ingestion</td><td>evidence/splunk/</td></tr>
+  <tr><td>61–75</td><td>Kerberos 4768/4769 searches</td><td>evidence/splunk/</td></tr>
+  <tr><td>76–85</td><td>Failed-logon 4625 searches and alert</td><td>evidence/splunk/</td></tr>
+  <tr><td>86–97</td><td>AD policy and group membership screenshots</td><td>evidence/ad/</td></tr>
+</table>
+<p class="small">Replace each path with the actual folder/file in the GitHub repository.</p>
+
+<h2>Scope and Limitations</h2>
+<p><strong>Scope limitation:</strong> Only the three specified Windows lab VMs were in scope. Other hosts seen during /24 discovery (gateway and host-network interfaces) were excluded.</p>
+<p><strong>Validation limitation:</strong> No destructive exploit payloads were run. The web shell was inspected statically; MS17-010 was checked with a non-exploit Nmap script. Neither phase claims successful exploitation, privilege escalation or domain compromise.</p>
+
+<div class="page-break"></div>
+
+<h2>Phase 1 — Vulnerability Assessment &amp; Validation</h2>
+
+<h3>1. Methodology</h3>
+<ul>
+  <li>Confirm in-scope hosts and roles; avoid scanning unrelated devices.</li>
+  <li>Nmap full TCP port scanning, service/version detection, default scripts, OS fingerprinting.</li>
+  <li>Nessus Basic Network Scans against each Windows endpoint.</li>
+  <li>Triage findings by severity, CVE, plugin output, exposure and independent validation.</li>
+  <li>Manually validate selected configurations using read-only checks and harmless proof files.</li>
+  <li>Review AD domain settings, privileged group membership, enabled accounts and password policy.</li>
+  <li>Document remediation status and retest outcomes without claiming unverified fixes.</li>
+</ul>
+
+<h3>2. Nmap Network Enumeration</h3>
+<pre>sudo nmap -sV -sC -O -p- -T3 &lt;TARGET_IP&gt; -oN &lt;HOST&gt;_full_scan.txt</pre>
+
+<p><strong>Domain Controller — 10.0.0.132:</strong> Open ports included 53 DNS, 88 Kerberos, 135 MSRPC, 139 NetBIOS, 389 LDAP, 445 SMB, 464 kpasswd, 593 RPC over HTTP, 636 LDAPS, 3268/3269 Global Catalog, 5357 HTTPAPI, 5985 WinRM, 9389 .NET Message Framing, and dynamic RPC ports. LDAP enumeration identified domain <code>cyber.domain</code> and host <code>WIN-VBNMIBCTJID</code>. SMB2 signing was enabled and required.</p>
+
+<p><strong>Client01 — 10.0.0.117:</strong> 135 MSRPC, 139 NetBIOS, 445 SMB, 5040 (unidentified), and dynamic RPC ports. SMB2 3.1.1 signing enabled but not required. Host/domain identified <code>CLIENT01</code> in <code>cyber.domain</code>.</p>
+
+<p><strong>Client02 — 10.0.0.131:</strong> 21 FTP (Microsoft FTP Service), 80 HTTP (Microsoft IIS 7.5), 135 MSRPC, 139 NetBIOS, 445 SMB, 554 RTSP (tentative), 2869 and 10243 HTTPAPI, and dynamic RPC ports. SMB2 2.1 signing enabled but not required. FTP allowed anonymous access.</p>
+
+<h3>3. Nessus Vulnerability Assessment</h3>
+<table>
+  <tr><th>Target</th><th>Scan summary</th><th>Key interpretation</th></tr>
+  <tr><td>DC 10.0.0.132</td><td>23 findings; all Informational</td><td>No detailed DC plugin evidence supplied. Do not infer absence of vulnerabilities from informational-only summary.</td></tr>
+  <tr><td>Client01 10.0.0.117</td><td>16 findings; one Medium CVSS 4.0 reported</td><td>Reviewed: ICMP timestamp disclosure; SMB signing not required.</td></tr>
+  <tr><td>Client02 10.0.0.131</td><td>27 findings; Critical, High, Medium and Informational</td><td>Selected plugins reviewed; not every finding independently validated.</td></tr>
+</table>
+
+<h3>4. Confirmed vs Scanner-Reported Findings</h3>
+<p><strong>4.1 Confirmed Findings</strong></p>
+<table>
+  <tr><th>Finding</th><th>Host</th><th>Severity</th><th>CVSS</th><th>Evidence</th><th>Status</th></tr>
+  <tr><td>MS17-010 SMBv1 RCE (CVE-2017-0143–0148)</td><td>Client02</td><td>High</td><td>8.1</td><td><code>nmap --script smb-vuln-ms17-010</code> → VULNERABLE</td><td>Open; remediation failed</td></tr>
+  <tr><td>Anonymous FTP write + IIS web-root mapping</td><td>Client02</td><td>High</td><td>7.5</td><td>FTP login → upload → HTTP GET 200</td><td>Confirmed exposure</td></tr>
+  <tr><td>ASP.NET web shell (<code>cmdasp.aspx</code>)</td><td>Client02</td><td>High</td><td>8.0</td><td>Source inspected; SHA-256 <code>5f959f48…</code></td><td>Execution not tested</td></tr>
+  <tr><td>SMB signing not required</td><td>Client01, Client02</td><td>Medium</td><td>5.3</td><td><code>smb2-security-mode</code> → enabled, not required</td><td>Configuration weakness</td></tr>
+  <tr><td>Unsupported Windows 7 SP1</td><td>Client02</td><td>Critical</td><td>—</td><td>OS fingerprint + lifecycle</td><td>Lifecycle risk</td></tr>
+  <tr><td>AD lockout threshold = 0</td><td>Domain</td><td>High</td><td>—</td><td>Group Policy / ADUC</td><td>Configuration confirmed</td></tr>
+  <tr><td>AD min password length = 7</td><td>Domain</td><td>Medium</td><td>—</td><td>Group Policy / ADUC</td><td>Configuration confirmed</td></tr>
+</table>
+
+<p><strong>4.2 Scanner-Reported (Unverified) Findings</strong></p>
+<table>
+  <tr><th>Plugin</th><th>Finding</th><th>Severity</th><th>Status</th></tr>
+  <tr><td>51956</td><td>MS11-004 IIS FTP RCE (CVE-2010-3972)</td><td>Critical</td><td>No plugin output recorded; patch state not verified</td></tr>
+  <tr><td>53514</td><td>MS11-030 DNSAPI / LLMNR (CVE-2011-0657)</td><td>Critical</td><td>No output recorded; patch state not verified</td></tr>
+  <tr><td>90510</td><td>MS16-047 Badlock (CVE-2016-0128)</td><td>Medium</td><td>No output recorded; patch state not verified</td></tr>
+  <tr><td>62940</td><td>MS12-073 IIS FTP info disclosure (CVE-2012-2532)</td><td>Medium</td><td>No output recorded; patch state not verified</td></tr>
+  <tr><td>10114</td><td>ICMP timestamp disclosure</td><td>Low</td><td>CVSS 4.0; low-priority hardening observation</td></tr>
+</table>
+<p class="small">Scanner-reported findings are not counted in the executive summary as confirmed vulnerabilities.</p>
+
+<h3>5. Manual Validation — Client02 FTP and IIS</h3>
+<p><strong>Anonymous FTP:</strong> Login to 10.0.0.131 succeeded. FTP root listed; files including <code>cmdasp.aspx</code> downloadable. A harmless file <code>ftp-write-test.txt</code> was uploaded and deleted — confirming anonymous FTP write and delete permissions.</p>
+<p><strong>FTP mapped to IIS web root:</strong> A harmless proof file containing <code>VAPT authorized validation</code> was uploaded via anonymous FTP. HTTP GET to <code>http://10.0.0.131/vapt-proof.txt</code> returned <strong>200</strong> through Microsoft-IIS/7.5. The file was deleted via FTP and HTTP HEAD returned <strong>404</strong>. This confirms anonymous FTP upload can publish content into the IIS-served directory.</p>
+<p><strong>ASP.NET web shell (static analysis):</strong> The downloaded <code>cmdasp.aspx</code> source creates a <code>ProcessStartInfo</code> for <code>cmd.exe</code>, appends submitted input to <code>/c</code>, starts the process, and writes stdout to the response. HTTP 200 returned a form with <code>txtArg</code>. Source strongly indicates command-execution capability; <strong>no command was submitted and execution was not tested</strong>. SHA-256: <code>5f959f480a66a33d37d9a0ef6c8f7d0059625ca2a8ae9236b49b194733622655</code>.</p>
+<p><strong>Risk:</strong> Anonymous FTP write access to a directory served by IIS permits unauthenticated publication/modification of web content. Combined with an accessible ASP.NET command-shell source file, this is a serious exposure.</p>
+
+<h3>6. Manual Validation — SMB Signing and MS17-010</h3>
+<table>
+  <tr><th>Host</th><th>SMB dialect</th><th>Result</th></tr>
+  <tr><td>DC 10.0.0.132</td><td>SMB 3.1.1</td><td>Enabled and required</td></tr>
+  <tr><td>Client01 10.0.0.117</td><td>SMB 3.1.1</td><td>Enabled but not required</td></tr>
+  <tr><td>Client02 10.0.0.131</td><td>SMB 2.1</td><td>Enabled but not required</td></tr>
+</table>
+
+<pre>sudo nmap -p445 --script smb-vuln-ms17-010 10.0.0.131 -oN Client02_MS17-010_validation.txt</pre>
+<p>Nmap returned <strong>VULNERABLE</strong> — Remote Code Execution vulnerability in Microsoft SMBv1 servers (MS17-010), CVE-2017-0143. No exploit was run.</p>
+<p><strong>Remediation attempt and retest:</strong> Attempted service configuration changes returned <code>Access is denied</code> from a non-elevated context. <code>mrxsmb10</code> showed as a demand-start driver. The Nmap retest (<code>Client02_MS17010_retest.txt</code>) again returned <strong>VULNERABLE</strong>. Remediation was not successful; finding remains open.</p>
+
+<h3>7. Active Directory Security Assessment</h3>
+<p><strong>Domain:</strong> cyber.domain · <strong>Mode:</strong> Windows2016Domain · <strong>DC:</strong> WIN-VBNMIBCTJID (10.0.0.132)</p>
+<p><strong>Privileged group membership:</strong> Domain Admins query returned Administrator as a member. Broader enumeration showed Administrator in Domain Admins, Enterprise Admins, Schema Admins and Administrators. Review membership and nesting in ADUC/PowerShell.</p>
+
+<p><strong>Default domain password policy:</strong></p>
+<table>
+  <tr><th>Setting</th><th>Observed</th><th>Assessment</th></tr>
+  <tr><td>Password complexity</td><td>Enabled</td><td>Positive control</td></tr>
+  <tr><td>Minimum password length</td><td>7</td><td>Weak; increase to ≥14 or passphrase standard</td></tr>
+  <tr><td>Password history</td><td>24</td><td>Positive control</td></tr>
+  <tr><td>Maximum password age</td><td>42 days</td><td>Review against organisational policy</td></tr>
+  <tr><td>Minimum password age</td><td>1 day</td><td>Prevents rapid history cycling</td></tr>
+  <tr><td>Lockout threshold</td><td>0</td><td>No lockout; increases password-guessing/spraying exposure</td></tr>
+  <tr><td>Lockout duration / observation</td><td>10 / 10 minutes</td><td>Ineffective while threshold is 0</td></tr>
+  <tr><td>Reversible encryption</td><td>Disabled</td><td>Positive control</td></tr>
+</table>
+
+<p><strong>User accounts:</strong></p>
+<table>
+  <tr><th>Account</th><th>Enabled</th><th>Comment</th></tr>
+  <tr><td>Administrator</td><td>True</td><td>Privileged built-in; restrict and monitor</td></tr>
+  <tr><td>Guest</td><td>False</td><td>Disabled</td></tr>
+  <tr><td>krbtgt</td><td>False</td><td>Reported disabled; verify operational state</td></tr>
+  <tr><td>hacker</td><td>True</td><td>Lab user</td></tr>
+  <tr><td>Spray Test 01–03</td><td>True</td><td>Test accounts; disable/remove when no longer needed</td></tr>
+</table>
+
+<p><strong>Recommended AD hardening:</strong> establish account lockout or smart lockout; increase minimum password length; review privileged group membership and use separate admin accounts; remove temporary test accounts; monitor privileged logons, account changes, Kerberos failures and password-spray indicators.</p>
+
+<div class="page-break"></div>
+
+<h2>Phase 2 — Splunk SIEM Monitoring</h2>
+
+<h3>8. Splunk SIEM Configuration</h3>
+<p>Splunk Enterprise was hosted on Kali Linux <code>10.0.0.157</code>. Splunk Web listened on TCP/8000 and the receiving port on TCP/9997:</p>
+<pre>sudo ss -lntp | grep -E '8000|9997'</pre>
+<p>Windows Universal Forwarders on DC and Client01 collected the Security event log into index <code>winevents</code>. Client01's <code>outputs.conf</code> initially pointed to the old Kali address 10.0.0.171; corrected to 10.0.0.157:9997, after which events appeared.</p>
+
+<h3>8.1 Endpoint ingestion</h3>
+<table>
+  <tr><th>Endpoint</th><th>Index / sourcetype</th><th>Observed count</th><th>Status</th></tr>
+  <tr><td>Domain Controller</td><td>winevents / WinEventLog:Security</td><td>112</td><td>Verified</td></tr>
+  <tr><td>Client01</td><td>winevents / WinEventLog:Security</td><td>23</td><td>Verified</td></tr>
+  <tr><td>Client02</td><td>Not configured / not verified</td><td>—</td><td>Pending; forwarder installation not completed</td></tr>
+</table>
+
+<h3>8.2 Kerberos monitoring</h3>
+<pre>index=winevents (EventCode=4768 OR EventCode=4769 OR EventCode=4771) earliest=-24h
+| stats count by host EventCode</pre>
+<p>Observed: DC WIN-VBNMIBCTJID — EventCode 4768 count 1, EventCode 4769 count 2. AES-256 (0x12) encryption — normal baseline, not Kerberoasting.</p>
+
+<h3>8.3 Failed logon monitoring and alert</h3>
+<pre>index=winevents EventCode=4625 earliest=-15m
+| stats count as failed_attempts by host Account_Name
+| where failed_attempts &gt;= 1</pre>
+<p>Search returned failed-logon events involving <code>hacker</code> account and Client01. An alert was configured with threshold ≥1 matching result. <strong>Notification delivery was not independently evidenced.</strong></p>
+
+<h3>8.4 Detection searches configured</h3>
+<table>
+  <tr><th>#</th><th>Detection</th><th>SPL</th><th>Purpose</th></tr>
+  <tr><td>1</td><td>Failed logon burst</td><td><code>index=winevents EventCode=4625 | stats count by Account_Name, src_ip | where count &gt;= 5</code></td><td>Brute force / password spray</td></tr>
+  <tr><td>2</td><td>Kerberos baseline</td><td><code>index=winevents (EventCode=4768 OR EventCode=4769) | stats count by host, EventCode</code></td><td>Detect anomalous TGT/TGS activity</td></tr>
+  <tr><td>3</td><td>Password spray pattern</td><td><code>index=winevents EventCode=4625 | stats dc(Account_Name) as accounts by src_ip | where accounts &gt;= 3</code></td><td>Multiple accounts from one source</td></tr>
+</table>
+
+<h2>9. Detection Mapping</h2>
+<table>
+  <tr><th>Attack technique</th><th>Event / log source</th><th>Detection</th><th>Status</th></tr>
+  <tr><td>Password spraying</td><td>Windows Security 4625</td><td>SPL search #3</td><td>Configured</td></tr>
+  <tr><td>Brute force</td><td>Windows Security 4625</td><td>SPL search #1</td><td>Configured</td></tr>
+  <tr><td>Kerberoasting</td><td>Kerberos 4769 with RC4 (0x17)</td><td>SPL search #2 baseline</td><td>Baseline established</td></tr>
+  <tr><td>MS17-010 exploit</td><td>SMBv1 traffic</td><td>Nessus plugin 97833 / Nmap script</td><td>Validated</td></tr>
+  <tr><td>Web shell use</td><td>IIS access logs</td><td>HTTP POST to <code>cmdasp.aspx</code></td><td>Recommended (not yet configured)</td></tr>
+</table>
+
+<h2>10. Remediation Plan and Retest Matrix</h2>
+<table>
+  <tr><th>Priority</th><th>Finding</th><th>Recommended action</th><th>Current status</th></tr>
+  <tr><td>Critical / High</td><td>Client02 MS17-010 / unsupported Windows 7</td><td>Replace OS; apply updates; disable SMBv1; isolate TCP/445; rerun Nmap</td><td>Confirmed vulnerable; remediation failed; retest still vulnerable</td></tr>
+  <tr><td>High</td><td>Client02 anonymous FTP write + IIS mapping</td><td>Disable anonymous FTP and write; remove web shell; separate FTP and web roots</td><td>Confirmed exposure; remediation not evidenced</td></tr>
+  <tr><td>High</td><td>Client02 ASP.NET web shell</td><td>Remove unauthorised shell; review app pool identity; inspect IIS logs</td><td>Source confirmed; execution not tested</td></tr>
+  <tr><td>Medium</td><td>Client01/02 SMB signing not required</td><td>Require SMB signing via Group Policy; rerun <code>smb2-security-mode</code></td><td>Configuration confirmed; remediation not evidenced</td></tr>
+  <tr><td>High</td><td>AD lockout threshold 0</td><td>Set risk-appropriate lockout / smart lockout; monitor failed auth</td><td>Confirmed; remediation not evidenced</td></tr>
+  <tr><td>Medium</td><td>AD min password length 7</td><td>Increase to ≥14 or passphrase standard</td><td>Confirmed; remediation not evidenced</td></tr>
+  <tr><td>Medium</td><td>Enabled test accounts</td><td>Disable/remove after confirming no longer needed</td><td>Confirmed; cleanup not evidenced</td></tr>
+  <tr><td>Low</td><td>ICMP timestamp disclosure</td><td>Filter ICMP timestamp request/reply where appropriate</td><td>Observation; remediation not evidenced</td></tr>
+</table>
+
+<h2>11. Conclusion</h2>
+<p>I completed a two-phase assessment of an authorised Windows Active Directory lab. Phase 1 confirmed <strong>MS17-010 on Client02</strong>, <strong>anonymous FTP write mapped to IIS web root</strong>, an <strong>ASP.NET web shell</strong>, <strong>SMB signing not required</strong> on both clients, and weak <strong>AD password/lockout policy</strong>. Phase 2 established <strong>Splunk ingestion</strong> from the DC and Client01, verified <strong>Kerberos 4768/4769 baseline</strong>, and configured <strong>failed-logon monitoring and alerting</strong>.</p>
+<p>Remediation was partially completed: the MS17-010 patch attempt failed from a non-elevated context and the retest remained vulnerable. The report distinguishes <strong>confirmed findings</strong> from <strong>scanner-reported unverified findings</strong>, and does not claim exploitation or domain compromise.</p>
+
+<p class="small"><strong>Author:</strong> Naveen Babu Nallabothula<br>
+<strong>Focus Areas:</strong> Vulnerability Assessment | Penetration Testing | Active Directory Security | SOC | SIEM</p>
+
+</body>
+</html>
