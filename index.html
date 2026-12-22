@@ -53,8 +53,8 @@
 
 <table>
   <tr><th>Phase</th><th>Focus</th><th>Period</th><th>Evidence</th></tr>
-  <tr><td><strong>Phase 1</strong></td><td>Vulnerability assessment, manual validation and AD security review</td><td>October – November 2026</td><td>Figures 1–29</td></tr>
-  <tr><td><strong>Phase 2</strong></td><td>Active Directory, Kerberos and Splunk SIEM monitoring</td><td>October – November 2026</td><td>Figures 30–97</td></tr>
+  <tr><td><strong>Phase 1</strong></td><td>Vulnerability assessment, manual validation and AD security review</td><td>October – November 2026</td><td>Selected screenshots in repo</td></tr>
+  <tr><td><strong>Phase 2</strong></td><td>Active Directory, Kerberos and Splunk SIEM monitoring</td><td>October – November 2026</td><td>Selected screenshots in repo</td></tr>
 </table>
 
 <p><strong>Environment:</strong> Authorised, isolated VirtualBox / VMware lab (<code>cyber.domain</code>)<br>
@@ -90,25 +90,23 @@
   <tr><td>Client02</td><td>Legacy web / FTP endpoint</td><td>10.0.0.131</td><td>Windows 7 Ultimate SP1 (unsupported); IIS 7.5 and MS FTP; forwarder pending</td></tr>
 </table>
 
-<p><strong>How the two phases connect:</strong> Kali changed address between the two pieces of work. Splunk ran on 10.0.0.171 in the October evidence and on 10.0.0.157 in November. The Client01 forwarder initially pointed at the old address; correcting <code>outputs.conf</code> restored ingestion (Figures 25–26).</p>
+<p><strong>How the two phases connect:</strong> Kali changed address between the two pieces of work. Splunk ran on 10.0.0.171 in the October evidence and on 10.0.0.157 in November. The Client01 forwarder initially pointed at the old address; correcting <code>outputs.conf</code> restored ingestion.</p>
 
 <h2>Evidence Index</h2>
-<p>Supporting screenshots and raw outputs are stored in the repository under the <code>evidence/</code> folder:</p>
+<p>Selected evidence screenshots are stored in the repository under <code>evidence/screenshots/</code>. The assessment captured 97 screenshots in total; the files below are the representative set included in the repo.</p>
 <table>
-  <tr><th>Figure</th><th>What it shows</th><th>Repository location</th></tr>
-  <tr><td>1–4</td><td>Lab network and host discovery</td><td>evidence/network/</td></tr>
-  <tr><td>5–10</td><td>Nmap full TCP scans (DC, Client01, Client02)</td><td>evidence/nmap/</td></tr>
-  <tr><td>11–16</td><td>Nessus scan summaries</td><td>evidence/nessus/</td></tr>
-  <tr><td>17–20</td><td>FTP anonymous access and write test</td><td>evidence/ftp/</td></tr>
-  <tr><td>21–24</td><td>SMB signing validation</td><td>evidence/smb/</td></tr>
-  <tr><td>25–26</td><td>Client01 forwarder fix and ingestion</td><td>evidence/splunk/</td></tr>
-  <tr><td>27–29</td><td>MS17-010 validation and retest</td><td>evidence/nmap/</td></tr>
-  <tr><td>30–45</td><td>Splunk Web configuration and receiver</td><td>evidence/splunk/</td></tr>
-  <tr><td>46–60</td><td>Windows Security event ingestion</td><td>evidence/splunk/</td></tr>
-  <tr><td>61–75</td><td>Kerberos 4768/4769 searches</td><td>evidence/splunk/</td></tr>
-  <tr><td>76–85</td><td>Failed-logon 4625 searches and alert</td><td>evidence/splunk/</td></tr>
-  <tr><td>86–97</td><td>AD policy and group membership screenshots</td><td>evidence/ad/</td></tr>
+  <tr><th>File</th><th>What it shows</th></tr>
+  <tr><td>01_Kali_Network_Configuration.jpg</td><td>Kali network configuration</td></tr>
+  <tr><td>02_Client01_IP_Hostname.jpg</td><td>Client01 IP and hostname</td></tr>
+  <tr><td>05_Client01_Nmap_Service_Enumeration.jpg</td><td>Client01 Nmap service enumeration</td></tr>
+  <tr><td>06_Client02_Nmap_Service_Enumeration.jpg</td><td>Client02 Nmap service enumeration</td></tr>
+  <tr><td>07_Client02_Anonymous_FTP_Validation.jpg</td><td>Client02 anonymous FTP validation</td></tr>
+  <tr><td>08_Client02_FTP_Write_Test.jpg</td><td>Client02 FTP write test</td></tr>
+  <tr><td>12_Nessus_DC_Overview.jpg</td><td>Nessus DC overview</td></tr>
+  <tr><td>17_Windows_CLI_Evidence.jpg</td><td>Windows CLI evidence</td></tr>
+  <tr><td>22_Splunk_Event_Ingestion.jpg</td><td>Splunk event ingestion</td></tr>
 </table>
+<p class="small">Full evidence set available on request.</p>
 
 <h2>Scope and Limitations</h2>
 <p><strong>Scope limitation:</strong> Only the three specified Windows lab VMs were in scope. Other hosts seen during /24 discovery (gateway and host-network interfaces) were excluded.</p>
